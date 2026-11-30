@@ -108,17 +108,17 @@ Environment variables override the defaults. Examples:
 ## Integrations
 
 ### Outbound HTTP Client
-The outbound [Client](file:///c:/Users/markm/autumn/autumn/src/http_client.rs) automatically attaches a circuit breaker keyed by target host to every outgoing request.
+The outbound [`Client`](https://docs.rs/autumn-web/latest/autumn_web/http_client/struct.Client.html) automatically attaches a circuit breaker keyed by target host to every outgoing request.
 - **Successes**: Any HTTP response with status `< 500`.
 - **Failures**: Any network timeout, connection error, or HTTP status `>= 500`.
 - **Duration**: The time of the full `send`. Retries, back-off and
   `Retry-After` waits are included.
 
 ### Background Jobs
-All background job enqueues (to Redis or PostgreSQL durable queues) in [JobClient](file:///c:/Users/markm/autumn/autumn/src/job.rs) are wrapped in a circuit breaker named `"job_queue"`. If the queue store experiences an outage, subsequent enqueue calls fail fast, preventing thread starvation.
+All background job enqueues (to Redis or PostgreSQL durable queues) in [`JobClient`](https://docs.rs/autumn-web/latest/autumn_web/job/struct.JobClient.html) are wrapped in a circuit breaker named `"job_queue"`. If the queue store experiences an outage, subsequent enqueue calls fail fast, preventing thread starvation.
 
 ### SMTP Mailer
-Outgoing SMTP transport sends in [SmtpTransport](file:///c:/Users/markm/autumn/autumn/src/mail.rs) are wrapped in a circuit breaker named `"smtp_mailer"`. If the mail server goes down, mail sends fail fast immediately.
+SMTP sends made by [`Mailer`](https://docs.rs/autumn-web/latest/autumn_web/mail/struct.Mailer.html) are wrapped in a circuit breaker named `"smtp_mailer"`. If the mail server goes down, mail sends fail fast immediately.
 
 ---
 
