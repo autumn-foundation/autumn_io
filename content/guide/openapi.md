@@ -1,6 +1,6 @@
 +++
 title = "OpenAPI Spec Generation"
-description = "Autumn derives an OpenAPI 3.1 document from the routes you already wrote. There is no second source of truth: paths, path parameters, query structs, request bodies, response bodies, tags, and security requirements all come from each handler's signature and its route macro, so changing a handler's types changes the spec in the same compile — provided the route macro sits outermost, since a guard that expands first erases the type the generator would have read (§3). What a signature cannot express — summaries, the success status code, custom tags — you add with `#[api_doc(...)](#3-enriching-operations-with-api_doc)."
+description = "Autumn derives an OpenAPI 3.1 document from the routes you already wrote. There is no second source of truth: paths, path parameters, query structs, request bodies, response bodies, tags, and security requirements all come from each handler's signature and its route macro, so changing a handler's types changes the spec in the same compile — provided the route macro sits outermost, since a guard that expands first erases the type the generator would have read (§3). What a signature cannot express — summaries, the success status code, custom tags — you add with #[api_doc(...)]."
 order = 1230
 +++
 

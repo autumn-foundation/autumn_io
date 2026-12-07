@@ -1,6 +1,6 @@
 +++
 title = "Transition effects"
-description = "Autumn's lifecycle primitives — the compile-time `#[lifecycle](lifecycle.md) typestate and the runtime [#state_machine](state-machines.md) string column — describe *which* transitions are legal. **Transition effects** describe what should *happen* when a legal transition fires: write an audit row, send an email, enqueue downstream work. Effects are declared per edge, right next to the transition table, in two flavours:"
+description = "Autumn's lifecycle primitives — the compile-time #[lifecycle] typestate and the runtime #[state_machine] string column — describe which transitions are legal. Transition effects describe what should happen when a legal transition fires: write an audit row, send an email, enqueue downstream work. Effects are declared per edge, right next to the transition table, in two flavours:"
 order = 860
 +++
 

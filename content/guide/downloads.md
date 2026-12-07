@@ -1,6 +1,6 @@
 +++
 title = "File Downloads and Range Requests"
-description = "Autumn ships a typed `Download` response so a handler can serve a file — owned bytes, a byte stream, an `AsyncRead`, or a stored blob — with the right Content-Type, Content-Disposition, and Content-Length headers without hand-rolling header strings. When you serve it through `into_response_ranged`ranged it also honours the request's Range header and answers with 206 Partial Content, so a browser <video> element can seek and a resumed download can pick up where it left off."
+description = "Autumn ships a typed Download response so a handler can serve a file — owned bytes, a byte stream, an AsyncRead, or a stored blob — with the right Content-Type, Content-Disposition, and Content-Length headers without hand-rolling header strings. When you serve it through into_response_ranged it also honours the request's Range header and answers with 206 Partial Content, so a browser <video> element can seek and a resumed download can pick up where it left off."
 order = 980
 +++
 
