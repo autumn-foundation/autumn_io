@@ -1,6 +1,6 @@
 +++
 title = "Daemon mode: `autumn serve`"
-description = "autumn serve runs your app as a long-lived local daemon — a personal service a thin CLI or an agent talks to (the shape of ollama, syncthing, or a local MCP server). It is the production, non-watch counterpart to `autumn dev`: no file watching, no hot reload, plus a managed lifecycle and a no-fuss local database story."
+description = "autumn serve runs your app as a long-lived local daemon — a personal service a thin CLI or an agent talks to (the shape of ollama, syncthing, or a local MCP server). It is the production, non-watch counterpart to autumn dev: no file watching, no hot reload, plus a managed lifecycle and a no-fuss local database story."
 order = 760
 +++
 

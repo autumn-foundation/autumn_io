@@ -1,6 +1,6 @@
 +++
 title = "Response Compression"
-description = "Autumn provides first-class, configurable response compression via a built-in `CompressionLayer`cl that honors the client's Accept-Encoding header."
+description = "Autumn provides first-class, configurable response compression via a built-in CompressionLayer that honors the client's Accept-Encoding header."
 order = 310
 +++
 

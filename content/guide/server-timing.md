@@ -1,6 +1,6 @@
 +++
 title = "Server-Timing response header"
-description = "Autumn can emit a standards-conformant `Server-Timing` response header on every served request when the [observability] config section opts in. The header surfaces the same wall time that the access log records as duration_ms, plus a per-request database roll-up so N+1 queries show up directly in the browser's DevTools Network → Timing pane."
+description = "Autumn can emit a standards-conformant Server-Timing response header on every served request when the [observability] config section opts in. The header surfaces the same wall time that the access log records as duration_ms, plus a per-request database roll-up so N+1 queries show up directly in the browser's DevTools Network → Timing pane."
 order = 1330
 +++
 
