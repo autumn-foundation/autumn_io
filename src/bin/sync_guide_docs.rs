@@ -1460,35 +1460,69 @@ fn first_description(markdown: &str) -> Option<String> {
     }
 }
 
+/// Plain text of one paragraph of inline Markdown, for the `description`
+/// shown under each guide's title and in its `<meta name="description">`.
+/// Link labels are stripped recursively, so a code span inside a label loses
+/// its backticks like any other; the destination after a label — inline
+/// `(url)` or reference `[id]` — is dropped; and a `]` inside a code span
+/// does not end the label it sits in.
 fn strip_inline_markdown(value: &str) -> String {
+    let chars: Vec<char> = value.chars().collect();
     let mut output = String::with_capacity(value.len());
-    let mut in_code = false;
-    let mut chars = value.chars().peekable();
+    strip_inline_chars(&chars, &mut output);
+    output.split_whitespace().collect::<Vec<_>>().join(" ")
+}
 
-    while let Some(char) = chars.next() {
+fn strip_inline_chars(chars: &[char], output: &mut String) {
+    let mut in_code = false;
+    let mut index = 0;
+
+    while index < chars.len() {
+        let char = chars[index];
+        index += 1;
         match char {
             '`' => in_code = !in_code,
             '[' if !in_code => {
-                while let Some(label_char) = chars.next() {
-                    if label_char == ']' {
-                        if chars.peek() == Some(&'(') {
-                            for url_char in chars.by_ref() {
-                                if url_char == ')' {
-                                    break;
-                                }
-                            }
-                        }
-                        break;
-                    }
-                    output.push(label_char);
+                let Some(close) = closing_bracket(chars, index) else {
+                    output.push(char);
+                    continue;
+                };
+                strip_inline_chars(&chars[index..close], output);
+                index = close + 1;
+                let destination_end = match chars.get(index) {
+                    Some('(') => chars[index..].iter().position(|c| *c == ')'),
+                    Some('[') => chars[index..].iter().position(|c| *c == ']'),
+                    _ => None,
+                };
+                if let Some(offset) = destination_end {
+                    index += offset + 1;
                 }
             }
             '*' | '_' if !in_code => {}
             _ => output.push(char),
         }
     }
+}
 
-    output.split_whitespace().collect::<Vec<_>>().join(" ")
+/// Index of the `]` that closes a link label whose text starts at `start`,
+/// skipping brackets nested in the label or inside its code spans.
+fn closing_bracket(chars: &[char], start: usize) -> Option<usize> {
+    let mut depth = 0usize;
+    let mut in_code = false;
+    for (offset, char) in chars[start..].iter().enumerate() {
+        match char {
+            '`' => in_code = !in_code,
+            '[' if !in_code => depth += 1,
+            ']' if !in_code => {
+                if depth == 0 {
+                    return Some(start + offset);
+                }
+                depth -= 1;
+            }
+            _ => {}
+        }
+    }
+    None
 }
 
 fn toml_string(value: &str) -> String {
@@ -1501,11 +1535,80 @@ mod tests {
     use std::collections::HashMap;
 
     use super::{
-        HARVEST_DOCS_DIR, HARVEST_GUIDE_DIR, HARVEST_GUIDE_FILES, HARVEST_REFERENCE_FILES,
-        clamp_heading_levels, clean_harvest_title, clean_reference_title, normalize_destination,
-        rebase_nested_links, reference_link_base, replace_first_heading,
-        rewrite_harvest_destination,
+        HARVEST_DOCS_DIR, HARVEST_GUIDE_DIR, HARVEST_GUIDE_FILES, HARVEST_INTRO_SLUG,
+        HARVEST_REFERENCE_FILES, clamp_heading_levels, clean_harvest_title, clean_reference_title,
+        first_description, normalize_destination, rebase_nested_links, reference_link_base,
+        replace_first_heading, rewrite_harvest_destination, strip_inline_markdown, toml_string,
     };
+
+    #[test]
+    fn link_labels_lose_their_markup_and_destinations() {
+        assert_eq!(
+            strip_inline_markdown("a built-in [`CompressionLayer`][cl] that"),
+            "a built-in CompressionLayer that"
+        );
+        assert_eq!(
+            strip_inline_markdown("you add with [`#[api_doc(...)]`](#3-enriching)."),
+            "you add with #[api_doc(...)]."
+        );
+        assert_eq!(
+            strip_inline_markdown("the counterpart to [`autumn dev`](./getting-started.md): no"),
+            "the counterpart to autumn dev: no"
+        );
+        assert_eq!(
+            strip_inline_markdown("a typed [`Download`] response, `[server.http]` and [x"),
+            "a typed Download response, [server.http] and [x"
+        );
+    }
+
+    /// Every guide's `description` — the line under its title and its
+    /// `<meta name="description">` — is what `first_description` makes of the
+    /// body it sits on. A stale one, or one written by an older
+    /// `strip_inline_markdown` that leaked backticks and link targets into
+    /// the page, fails here; rerunning the sync fixes it.
+    #[test]
+    fn committed_guide_descriptions_match_their_bodies() {
+        let mut stale = Vec::new();
+        for entry in std::fs::read_dir("content/guide").expect("content/guide") {
+            let path = entry.expect("dir entry").path();
+            // The Harvest section intro is hand-authored, not synced.
+            if path.extension().is_none_or(|ext| ext != "md")
+                || path
+                    .file_stem()
+                    .is_some_and(|stem| stem == HARVEST_INTRO_SLUG)
+            {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).expect("guide");
+            let (front, body) = text
+                .strip_prefix("+++\n")
+                .and_then(|rest| rest.split_once("\n+++\n"))
+                .expect("TOML front matter");
+            let field = |name: &str| {
+                front
+                    .lines()
+                    .find_map(|line| line.strip_prefix(name))
+                    .expect("front matter field")
+                    .to_owned()
+            };
+            let title = field("title = ");
+            let expected = first_description(body).map_or(title, |text| toml_string(&text));
+            let actual = field("description = ");
+            if actual != expected {
+                stale.push(format!(
+                    "{}\n  committed: {actual}\n  expected:  {expected}",
+                    path.display()
+                ));
+            }
+        }
+        stale.sort();
+        assert!(
+            stale.is_empty(),
+            "{} stale descriptions:\n{}",
+            stale.len(),
+            stale.join("\n")
+        );
+    }
 
     #[test]
     fn nested_reference_docs_resolve_links_from_their_own_directory() {
