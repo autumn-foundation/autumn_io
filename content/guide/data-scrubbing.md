@@ -1,6 +1,6 @@
 +++
 title = "Data Scrubbing — Refreshing Staging From Production"
-description = "The most common reason a team copies a production database is to reproduce a bug or rehearse a migration. With `autumn db backup` that copy is one command away — PII and all — onto laptops and shared staging boxes."
+description = "The most common reason a team copies a production database is to reproduce a bug or rehearse a migration. With autumn db backup that copy is one command away — PII and all — onto laptops and shared staging boxes."
 order = 1580
 +++
 

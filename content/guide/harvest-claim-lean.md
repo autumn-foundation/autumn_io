@@ -1,6 +1,6 @@
 +++
 title = "Lean claim"
-description = "A claim of one row sends a window statement, and the full statement only when the window statement asks for it. See `performance-claim-window-split.md`. The lean claim puts a third, smaller statement in front of both. It is on by default."
+description = "A claim of one row sends a window statement, and the full statement only when the window statement asks for it. See performance-claim-window-split.md. The lean claim puts a third, smaller statement in front of both. It is on by default."
 order = 1786
 +++
 

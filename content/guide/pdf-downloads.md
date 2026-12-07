@@ -1,6 +1,6 @@
 +++
 title = "Generating PDFs"
-description = "Autumn ships a typed `Pdf` response so a handler can turn an HTML string — typically the same `maud::Markup` view you already render on-screen — into a downloadable PDF, with the right Content-Type: application/pdf and Content-Disposition headers handled for you by `Download`, which Pdf is built on."
+description = "Autumn ships a typed Pdf response so a handler can turn an HTML string — typically the same maud::Markup view you already render on-screen — into a downloadable PDF, with the right Content-Type: application/pdf and Content-Disposition headers handled for you by Download, which Pdf is built on."
 order = 1160
 +++
 

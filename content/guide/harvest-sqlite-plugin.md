@@ -1,6 +1,6 @@
 +++
 title = "HarvestPlugin on SQLite"
-description = "HarvestPlugin runs on two backends. Postgres is the default. The sqlite feature runs the plugin on `autumn-harvest-sqlite` instead, for an Autumn app built on autumn-web/sqlite. This includes a SQLite fleet app."
+description = "HarvestPlugin runs on two backends. Postgres is the default. The sqlite feature runs the plugin on autumn-harvest-sqlite instead, for an Autumn app built on autumn-web/sqlite. This includes a SQLite fleet app."
 order = 1485
 +++
 
