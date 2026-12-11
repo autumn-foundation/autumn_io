@@ -24,6 +24,8 @@ COPY content ./content
 COPY src ./src
 COPY static ./static
 COPY migrations ./migrations
+# Cargo loads every workspace member manifest, also for one binary.
+COPY xtask ./xtask
 
 # Serialize compilation so concurrent rustc processes cannot stack their peaks.
 # This trades build time for lower peak memory and does not affect the runtime
