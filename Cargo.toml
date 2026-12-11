@@ -55,6 +55,7 @@ sha2 = "0.11.0"
 tokio = { version = "1.52.3", features = ["macros", "rt-multi-thread"] }
 
 [workspace]
+members = [".", "xtask"]
 
 [profile.release]
 opt-level = 3

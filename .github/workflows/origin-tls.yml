@@ -29,10 +29,14 @@ jobs:
     runs-on: ubuntu-latest
     # A stalled check is a failed check. Without this, a hang runs to the
     # 6-hour default before anyone hears about it.
-    timeout-minutes: 5
+    # Ten minutes: the check takes seconds, and the first build of xtask
+    # takes about one minute.
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
       - env:
+          HOSTS: autumn-web.app
           ORIGIN: autumn-io.fly.dev:443
           MIN_DAYS: 14
           # `public` while Fly issues the cert through Let's Encrypt. Switch to
@@ -40,7 +44,7 @@ jobs:
           # into Fly instead (the runbook's no-renewal alternative): only
           # Cloudflare trusts that cert, so a public trust store would fail it.
           ORIGIN_TRUST: public
-        run: scripts/check-origin-tls.sh autumn-web.app
+        run: cargo xtask origin-tls
 
   # The check above is the early warning; this one is the symptom. It is a
   # separate job so a 525 still reports even when the certificate check has
@@ -48,13 +52,8 @@ jobs:
   public-site:
     name: Site answers through Cloudflare
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - run: |
-          code="$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --retry-all-errors \
-            --max-time 30 https://autumn-web.app/health || true)"
-          echo "https://autumn-web.app/health -> $code"
-          if [ "$code" = 525 ]; then
-            echo "::error::Cloudflare 525: Fly's edge refused the TLS handshake for autumn-web.app. See docs/runbooks/cloudflare-525.md."
-          fi
-          test "$code" = 200
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo xtask public-site

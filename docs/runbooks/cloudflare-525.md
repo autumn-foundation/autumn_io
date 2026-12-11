@@ -88,8 +88,8 @@ them.
 4. **Verify.**
 
    ```sh
-   scripts/check-origin-tls.sh autumn-web.app   # asks Fly directly
-   curl -sSI https://autumn-web.app/health      # through Cloudflare, expect 200
+   cargo xtask origin-tls                       # asks Fly directly
+   cargo xtask public-site                      # through Cloudflare, expect 200
    ```
 
    Then run the **Origin TLS** workflow manually (Actions → Origin TLS → Run
@@ -105,10 +105,10 @@ reached directly over the custom name.
 
 If you take this route, set `ORIGIN_TRUST: cloudflare-origin-ca` in
 `.github/workflows/origin-tls.yml` in the same change. The check then verifies
-against the Origin CA roots in `scripts/cloudflare-origin-ca.pem` instead of
+against the Origin CA roots in `xtask/cloudflare-origin-ca.pem` instead of
 the public trust store. Without that edit it fails every day on a certificate
 that Cloudflare accepts. Locally, run
-`ORIGIN_TRUST=cloudflare-origin-ca scripts/check-origin-tls.sh`.
+`ORIGIN_TRUST=cloudflare-origin-ca cargo xtask origin-tls`.
 
 ## Don't do this
 

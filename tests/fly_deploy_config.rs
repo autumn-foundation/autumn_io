@@ -506,20 +506,21 @@ fn origin_tls_check_targets_the_deployed_fly_app_and_a_trusted_host() {
         .expect("origin-tls.yml sets ORIGIN_TRUST");
     assert!(
         ["public", "cloudflare-origin-ca"].contains(&trust),
-        "ORIGIN_TRUST must be a mode scripts/check-origin-tls.sh accepts, got {trust:?}"
+        "ORIGIN_TRUST must be a mode `cargo xtask origin-tls` accepts, got {trust:?}"
     );
     assert!(
-        std::path::Path::new("scripts/cloudflare-origin-ca.pem").is_file(),
-        "ORIGIN_TRUST=cloudflare-origin-ca reads scripts/cloudflare-origin-ca.pem"
+        std::path::Path::new("xtask/cloudflare-origin-ca.pem").is_file(),
+        "ORIGIN_TRUST=cloudflare-origin-ca reads xtask/cloudflare-origin-ca.pem"
+    );
+    assert!(
+        WORKFLOW.contains("run: cargo xtask origin-tls"),
+        "origin-tls.yml runs `cargo xtask origin-tls`"
     );
 
-    let (_, checked) = WORKFLOW
-        .split_once("scripts/check-origin-tls.sh")
-        .expect("origin-tls.yml runs scripts/check-origin-tls.sh");
-    let hosts: Vec<&str> = checked
+    let hosts: Vec<&str> = WORKFLOW
         .lines()
-        .next()
-        .unwrap_or_default()
+        .find_map(|line| line.trim().strip_prefix("HOSTS: "))
+        .expect("origin-tls.yml names the hosts it checks in HOSTS")
         .split_whitespace()
         .collect();
     assert!(
