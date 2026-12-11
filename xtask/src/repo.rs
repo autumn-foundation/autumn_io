@@ -261,11 +261,13 @@ fn x509_field(pem: &str, flag: &str) -> String {
         .stdin(pem)
         .quiet()
         .capture()
-        .map(|c| {
-            let out = c.stdout().trim();
-            out.split_once('=').map_or(out, |(_, v)| v).to_owned()
-        })
-        .unwrap_or_default()
+        .map_or_else(
+            |_| String::new(),
+            |c| {
+                let out = c.stdout().trim();
+                out.split_once('=').map_or(out, |(_, v)| v).to_owned()
+            },
+        )
 }
 
 /// The PEM blocks of `text`.
@@ -350,8 +352,7 @@ fn origin_tls(root: &Path) -> Result<()> {
             .stdin("")
             .quiet()
             .capture()
-            .map(|c| c.stdout().to_owned())
-            .unwrap_or_default();
+            .map_or_else(|_| String::new(), |c| c.stdout().to_owned());
         let Some(cert) = pem_blocks(&out).into_iter().next() else {
             eprintln!(
                 "FAIL {host}: {origin} presented no certificate for this name. Cloudflare will answer 525. Is the Fly certificate missing or expired?"
@@ -400,8 +401,7 @@ fn public_site(_root: &Path) -> Result<()> {
         .args(["--retry-all-errors", "--max-time", "30", url])
         .quiet()
         .capture()
-        .map(|c| c.stdout().trim().to_owned())
-        .unwrap_or_default();
+        .map_or_else(|_| String::new(), |c| c.stdout().trim().to_owned());
     println!("{url} -> {code}");
     if code == "525" {
         println!(
@@ -523,9 +523,10 @@ mod checks {
         assert!(harvest_version(&fs::read_string(root.join("src/seo.rs")).unwrap()).is_some());
         assert!(docker_rust(&fs::read_string(root.join("Dockerfile")).unwrap()).is_some());
         assert!(root.join("xtask/cloudflare-origin-ca.pem").is_file());
-        assert!(
-            !pem_blocks(&fs::read_string(root.join("xtask/cloudflare-origin-ca.pem")).unwrap())
-                .is_empty()
+        assert_eq!(
+            pem_blocks(&fs::read_string(root.join("xtask/cloudflare-origin-ca.pem")).unwrap())
+                .len(),
+            2
         );
     }
 
@@ -570,6 +571,6 @@ mod checks {
     fn the_trust_store_reads_the_pem_blocks() {
         let two = "-----BEGIN CERTIFICATE-----\nA\n-----END CERTIFICATE-----\nx\n-----BEGIN CERTIFICATE-----\nB\n-----END CERTIFICATE-----\n";
         assert_eq!(pem_blocks(two).len(), 2);
-        assert!(pem_blocks("none").is_empty());
+        assert_eq!(pem_blocks("none"), Vec::<String>::new());
     }
 }
