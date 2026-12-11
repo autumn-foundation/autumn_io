@@ -506,20 +506,21 @@ fn origin_tls_check_targets_the_deployed_fly_app_and_a_trusted_host() {
         .expect("origin-tls.yml sets ORIGIN_TRUST");
     assert!(
         ["public", "cloudflare-origin-ca"].contains(&trust),
-        "ORIGIN_TRUST must be a mode scripts/check-origin-tls.sh accepts, got {trust:?}"
+        "ORIGIN_TRUST must be a mode `cargo xtask origin-tls` accepts, got {trust:?}"
     );
     assert!(
-        std::path::Path::new("scripts/cloudflare-origin-ca.pem").is_file(),
-        "ORIGIN_TRUST=cloudflare-origin-ca reads scripts/cloudflare-origin-ca.pem"
+        std::path::Path::new("xtask/cloudflare-origin-ca.pem").is_file(),
+        "ORIGIN_TRUST=cloudflare-origin-ca reads xtask/cloudflare-origin-ca.pem"
+    );
+    assert!(
+        WORKFLOW.contains("run: cargo xtask origin-tls"),
+        "origin-tls.yml runs `cargo xtask origin-tls`"
     );
 
-    let (_, checked) = WORKFLOW
-        .split_once("scripts/check-origin-tls.sh")
-        .expect("origin-tls.yml runs scripts/check-origin-tls.sh");
-    let hosts: Vec<&str> = checked
+    let hosts: Vec<&str> = WORKFLOW
         .lines()
-        .next()
-        .unwrap_or_default()
+        .find_map(|line| line.trim().strip_prefix("HOSTS: "))
+        .expect("origin-tls.yml names the hosts it checks in HOSTS")
         .split_whitespace()
         .collect();
     assert!(
@@ -536,4 +537,48 @@ fn origin_tls_check_targets_the_deployed_fly_app_and_a_trusted_host() {
             "origin-tls.yml checks {host}, which autumn.toml does not trust"
         );
     }
+}
+
+/// Every workspace member must be inside the Docker build context.
+///
+/// Cargo reads the manifest of each workspace member, also for
+/// `cargo build --bin autumn_io`. A member that the Dockerfile does not `COPY`
+/// stops the image build before compilation starts. The `release-build` task
+/// builds from a full checkout, so it does not see this failure.
+#[test]
+fn workspace_members_are_inside_the_docker_build_context() {
+    let manifest = std::fs::read_to_string("Cargo.toml").expect("Cargo.toml is readable");
+    let members_line = manifest
+        .lines()
+        .find(|line| line.trim_start().starts_with("members"))
+        .expect("the root manifest declares workspace members");
+    let members: Vec<&str> = members_line
+        .split('"')
+        .skip(1)
+        .step_by(2)
+        .filter(|member| *member != ".")
+        .collect();
+    assert!(!members.is_empty(), "the workspace has the xtask member");
+
+    let builder_copies: Vec<&str> = DOCKERFILE
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.contains("--from="))
+        .filter_map(|line| line.strip_prefix("COPY "))
+        .collect();
+    let missing: Vec<&str> = members
+        .into_iter()
+        .filter(|member| {
+            !builder_copies.iter().any(|copy| {
+                let mut parts: Vec<&str> = copy.split_whitespace().collect();
+                parts.pop();
+                parts.contains(member)
+            })
+        })
+        .collect();
+    assert!(
+        missing.is_empty(),
+        "the Dockerfile builder does not COPY these workspace members, so \
+         Cargo cannot load the workspace in the image build: {missing:?}"
+    );
 }
