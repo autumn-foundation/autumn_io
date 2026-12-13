@@ -1,6 +1,6 @@
 +++
 title = "Nested `has_many` Forms"
-description = "A nested form binds a parent record and a repeating collection of child records in a single HTML <form>, then decodes, validates, and saves them together — the classic \"master–detail\" edit page (an order with its line items, a survey with its questions, a collection with its links). Autumn's `NestedChangesetForm<P, C>` is the has_many counterpart of `ChangesetForm<T>`: one extractor decodes the whole submission, runs validator::Validate on the parent and on every non-empty child row, and — when anything fails — hands the whole changeset back so you can re-render the form with each field preserved and its error inline."
+description = "A nested form binds a parent record and a repeating collection of child records in a single HTML <form>, then decodes, validates, and saves them together — the classic \"master–detail\" edit page (an order with its line items, a survey with its questions, a collection with its links). Autumn's NestedChangesetForm<P, C> is the has_many counterpart of ChangesetForm<T>: one extractor decodes the whole submission, runs validator::Validate on the parent and on every non-empty child row, and — when anything fails — hands the whole changeset back so you can re-render the form with each field preserved and its error inline."
 order = 1010
 +++
 

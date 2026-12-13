@@ -1,6 +1,6 @@
 +++
 title = "Transactional Workflow Start"
-description = "`ctx.run_transactional` closes the dual-write gap at the activity → completion boundary: a domain write and the ActivityCompleted event commit atomically. Starting a workflow from outside harvest has the identical problem, one level earlier in the pipeline."
+description = "ctx.run_transactional closes the dual-write gap at the activity → completion boundary: a domain write and the ActivityCompleted event commit atomically. Starting a workflow from outside harvest has the identical problem, one level earlier in the pipeline."
 order = 1330
 +++
 
