@@ -164,10 +164,14 @@ fn docs_drift(root: &Path) -> Result<()> {
     Ok(())
 }
 
-/// The broken guide-to-guide links (`](page.md)`) in `content/guide`, and
-/// the number of links.
+/// The broken links in `content/guide`, and the number of guide-to-guide
+/// links. A link is broken when it is a guide-to-guide link (`](page.md)`)
+/// to no page, or a `file:` link. A `file:` link names a file on the
+/// author's machine: `rewrite_link_destination` in `src/docs.rs` sends it to
+/// the upstream repo on GitHub, where it is a 404 that shows the local path.
 fn broken_links(guide: &Path) -> Result<(Vec<String>, usize)> {
     let link = re::compile(r"\]\((?:\./)?([A-Za-z0-9_-]+)\.md(#[^)]*)?\)")?;
+    let local = re::compile(r"(?i)\]\((file:[^)\s]*)\)")?;
     let mut files: Vec<PathBuf> = std::fs::read_dir(guide)?
         .filter_map(|e| e.ok().map(|e| e.path()))
         .filter(|p| p.extension().is_some_and(|e| e == "md"))
@@ -187,11 +191,21 @@ fn broken_links(guide: &Path) -> Result<(Vec<String>, usize)> {
                 bad.push(format!("{}: {}", file.display(), &hit[0]));
             }
         }
+        for hit in local.captures_iter(&text) {
+            let start = hit.get(0).map_or(0, |m| m.start());
+            let lineno = text[..start].matches('\n').count() + 1;
+            bad.push(format!(
+                "{}:{lineno}: local file link {}",
+                file.display(),
+                &hit[1]
+            ));
+        }
     }
     Ok((bad, total))
 }
 
-/// The link check: each guide-to-guide link in `content/guide` names a page.
+/// The link check: each guide-to-guide link in `content/guide` names a page,
+/// and no link is a `file:` link.
 fn docs_links(root: &Path) -> Result<()> {
     let (bad, total) = broken_links(&root.join("content/guide"))?;
     println!("links={total} broken={}", bad.len());
@@ -448,7 +462,7 @@ pub const TASKS: &[Task] = &[
     },
     Task {
         name: "docs-links",
-        about: "Check that each guide-to-guide link in content/guide names a page.",
+        about: "Check that each guide-to-guide link in content/guide names a page and no link is a file: link.",
         steps: &[Step::Run("docs-links", docs_links)],
     },
     Task {
@@ -565,6 +579,18 @@ mod checks {
         assert_eq!(total, 3);
         assert_eq!(bad.len(), 1);
         assert!(bad[0].ends_with(": ](./c.md#x)"));
+    }
+
+    #[test]
+    fn the_link_check_finds_a_local_file_link() {
+        let dir = fs::temp_dir().unwrap();
+        let text = "ok [x](https://docs.rs/x)\n\n[Client](file:///c:/Users/me/src/x.rs) [y](FILE:///tmp/y)";
+        std::fs::write(dir.path().join("a.md"), text).unwrap();
+        let (bad, total) = broken_links(dir.path()).unwrap();
+        assert_eq!(total, 0);
+        assert_eq!(bad.len(), 2);
+        assert!(bad[0].ends_with("a.md:3: local file link file:///c:/Users/me/src/x.rs"));
+        assert!(bad[1].ends_with("a.md:3: local file link FILE:///tmp/y"));
     }
 
     #[test]
