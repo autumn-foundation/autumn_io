@@ -15,7 +15,7 @@ One source, three places it appears:
 | Where | What |
 | --- | --- |
 | `GET {api_path}/openapi.json` | Served by `harvest_api_router`. Read-only, and behind no admin gate. |
-| `autumn-harvest-plugin/openapi.json` | Compact. Compiled into the crate and served verbatim, so the endpoint runs no transform and can never fail. |
+| `crates/autumn-harvest-plugin/openapi.json` | Compact. Compiled into the crate and served verbatim, so the endpoint runs no transform and can never fail. |
 | [`docs/openapi.json`](https://github.com/autumn-foundation/autumn-harvest/blob/trunk-dev/docs/openapi.json) | The same document, pretty-printed, for offline codegen and review diffs. |
 
 All three come from [`docs/api-contract.json`](https://github.com/autumn-foundation/autumn-harvest/blob/trunk-dev/docs/api-contract.json). The chain is
@@ -196,4 +196,4 @@ macros, which attach `ApiDoc` metadata to each handler.
 metadata. Annotating the handlers would also record less than the contract
 already holds: per-parameter `required` flags, per-route read-only class,
 idempotency rules, and error responses. The contract is therefore the input,
-and `autumn-harvest-plugin/src/openapi.rs` is the transform.
+and `crates/autumn-harvest-plugin/src/openapi.rs` is the transform.

@@ -1,12 +1,12 @@
 +++
 title = "Autumn Harvest"
-description = "Durable workflow orchestration for Autumn apps, released as autumn-harvest 0.11.0."
+description = "Durable workflow orchestration for Autumn apps, released as autumn-harvest 0.12.0."
 order = 1015
 +++
 
 # Autumn Harvest
 
-Autumn Harvest 0.11.0 is the durable workflow engine for Autumn apps. Use it
+Autumn Harvest 0.12.0 is the durable workflow engine for Autumn apps. Use it
 when a request should start work that must survive restarts, retries, timers,
 signals, child workflows, and scheduled dependency graphs.
 
@@ -58,65 +58,56 @@ history instead of a hopeful background task.
 - Process roles: a `web` replica serves the API, and `worker` replicas run
   the workflows. Operators override run defaults at runtime.
 
-## What's New in 0.11.0
+## What's New in 0.12.0
 
-Harvest 0.11.0 moves to autumn-web 0.11. Bump every Harvest crate and
+Harvest 0.12.0 moves to autumn-web 0.12. Bump every Harvest crate and
 `autumn-web` in one change:
 
 ```toml
 [dependencies]
-autumn-harvest = { version = "0.11", features = ["db"] }
-autumn-harvest-plugin = "0.11"
-autumn-web = "0.11"
+autumn-harvest = { version = "0.12", features = ["db"] }
+autumn-harvest-plugin = "0.12"
+autumn-web = "0.12"
 ```
 
-A leftover autumn-web 0.10 dependency builds two copies, and `HarvestPlugin`
-does not match the app's `AppBuilder`. If you name them, bump `diesel` to 2.4,
-`diesel-async` to 0.10 and `rusqlite` to 0.42 too. The minimum supported Rust
-version stays at 1.97.
+A leftover autumn-web 0.11 dependency builds two copies, and `HarvestPlugin`
+does not match the app's `AppBuilder`. If you name it, bump `rusqlite` to 0.43
+too. With the `metrics-rs` feature, move your exporter to `metrics` 0.25. The
+minimum supported Rust version stays at 1.97.
 
-Two changes affect every app:
+Three changes affect every app:
 
-- Dates and times use `jiff`. `DateTime<Utc>` is now `jiff::Timestamp`, and
-  `chrono::Duration` is now `jiff::SignedDuration`. `autumn_harvest::jiff`
-  re-exports the crate, and `autumn_harvest::chrono` is gone. No stored data
-  changes.
-- The worker, the scheduler, the retention janitor and the batch executor run
-  as Autumn background tasks. Autumn places each one by the process role, and
-  a `[roles.<name>]` preset turns them on or off with the capabilities
-  `harvest.worker`, `harvest.scheduler` and `harvest.maintenance`. Set
-  `server.shutdown_timeout_secs` to at least twice the worker shutdown
-  timeout.
+- TLS uses the `aws-lc-rs` provider and offers post-quantum key exchange
+  first. Each build host needs cmake and a C compiler. A peer without ML-KEM
+  falls back to a classical group.
+- A worker claims up to 8 rows in one statement. Read
+  [Batch claim](harvest-claim-batch.md) before you change the cap.
+- A claim loop sends a [lean claim](harvest-claim-lean.md) statement first.
 
 New in this release:
 
-- [Activity default overrides](harvest-activity-default-overrides.md). An
-  operator changes the retry policy, the timeouts and the fleet-wide cap of an
-  activity type at runtime, with no deploy.
-- [Claim slots](harvest-claim-slots.md) cap the claim statements that run at
-  once on one shard, across the fleet. A [batch claim](harvest-claim-batch.md)
-  lets one claim statement take up to 8 rows.
-- [Pre-deploy analyses](harvest-dag-and-retry-analyses.md) forecast DAG
-  slack, retry envelopes, retry storms and schedule herds from a unit test or
-  a CI check.
-- [The SQLite backend](harvest-sqlite-backend.md) runs external activities,
-  and [HarvestPlugin on SQLite](harvest-sqlite-plugin.md) hosts the durable
-  agent.
-- [Durable agents](harvest-durable-agents.md) gain inference strategies (vote,
-  model cascade, beam search and the dataset sweep), an adoption gate and a
-  lesson library for the refine loop, profile reload, approval notices,
-  Anthropic and OpenAI-compatible models, and episode, memory and transcript
-  stores.
-- [Sandbox activities](harvest-sandbox-activities.md) can run in a private
-  file system.
+- [Agent swarms](harvest-agent-swarm.md): a shared board, fenced claims and a
+  merge gate for many durable agents, on Postgres and SQLite.
+- [Debounced workflow starts](harvest-debounce.md) on both backends.
+- [Durable agents](harvest-durable-agents.md) gain write reversibility (an
+  unknown outcome, compensation and a write ledger), imported MCP tools, MCP
+  export hints and end-user authorization.
+- [The SQLite backend](harvest-sqlite-backend.md) runs DAGs, worker sessions,
+  workflow admission, fork and rerun, erasure, codec key rotation and dead
+  letters. [HarvestPlugin on SQLite](harvest-sqlite-plugin.md) serves the
+  matching routes.
+- An operator can require post-quantum TLS, and a WebAssembly publisher can
+  sign with ML-DSA-87.
+- [Pre-deploy analyses](harvest-dag-and-retry-analyses.md) add a DAG slot
+  scheduler, a retry ride-through check and new CLI tapes.
 
-Some behaviors changed. A batch or webhook-delivery start now takes the
-execution timeout of its type. A refine run waits for an adoption. Turn on a
-new feature only after every process runs 0.11.0. Before you deploy, read
-the
-[0.11.0 upgrade guide](https://github.com/autumn-foundation/autumn-harvest/blob/trunk-dev/docs/upgrading/0.11.0.md)
+Some behaviors changed. An agent answer moves to the answer route of its
+kind. The member crates move under `crates/`, so a path dependency changes.
+Turn on a new feature only after every process runs 0.12.0. Before you
+deploy, read the
+[0.12.0 upgrade guide](https://github.com/autumn-foundation/autumn-harvest/blob/trunk-dev/docs/upgrading/0.12.0.md)
 and the
-[`chrono` to `jiff` guide](https://github.com/autumn-foundation/autumn-harvest/blob/trunk-dev/docs/upgrading/chrono-to-jiff.md).
+[`autumn-web` 0.12 guide](https://github.com/autumn-foundation/autumn-harvest/blob/trunk-dev/docs/upgrading/autumn-web-0.12.md).
 Each change has its own section and check.
 
 ## Autumn Integration

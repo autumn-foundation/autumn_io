@@ -12,7 +12,7 @@ places the panel. You write no JavaScript.
 
 ```rust
 use autumn_web::prelude::*;
-use http::Method;
+use autumn_web::reexports::http::Method;
 
 let help = popover(
     "Help",
@@ -107,7 +107,7 @@ A `NavMenu` in `nav_bar` is the same primitive. Its items are
 
 ## Tests
 
-`autumn/tests/integration/widgets_popover_browser.rs` drives the widgets in
+`crates/autumn-web/tests/integration/widgets_popover_browser.rs` drives the widgets in
 Chromium. Run it:
 
 ```text

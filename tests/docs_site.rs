@@ -365,7 +365,7 @@ fn bundled_home_page_represents_harvest_release_and_docs() {
     let registry = autumn_io::site_docs().expect("bundled guide docs should load");
     let html = render_home_page(registry).into_string();
 
-    assert!(html.contains("Autumn Harvest 0.11.0"));
+    assert!(html.contains("Autumn Harvest 0.12.0"));
     assert!(html.contains("durable workflows"));
     assert!(html.contains(r#"href="/docs/autumn-harvest""#));
     assert!(html.contains(r#"href="https://github.com/autumn-foundation/autumn-harvest""#));
@@ -731,24 +731,31 @@ fn bundled_site_docs_include_the_autumn_0100_guides() {
 }
 
 #[test]
-fn bundled_site_docs_include_the_autumn_0110_guides() {
+fn bundled_site_docs_include_the_autumn_0110_and_0120_guides() {
     let registry = autumn_io::site_docs().expect("bundled guide docs should load");
 
-    // The guide new in the 0.11.0 sync.
-    let slug = "database-boundaries";
-    let page = registry
-        .page(slug)
-        .unwrap_or_else(|| panic!("{slug} guide should be bundled"));
-    assert!(!page.title.is_empty(), "{slug} should carry a title");
-    assert!(!page.html().is_empty(), "{slug} should render a body");
-    assert!(
-        !page.title.contains('#'),
-        "{slug} should drop upstream issue numbers from its title"
-    );
-    assert!(
-        is_grouped_docs_nav_slug(slug),
-        "{slug} should be slotted into a docs sidebar group"
-    );
+    // The guide new in the 0.11.0 sync, and the guides new in the 0.12.0 sync.
+    for slug in [
+        "database-boundaries",
+        "devtools",
+        "iroh",
+        "schema-org",
+        "ui-preview",
+    ] {
+        let page = registry
+            .page(slug)
+            .unwrap_or_else(|| panic!("{slug} guide should be bundled"));
+        assert!(!page.title.is_empty(), "{slug} should carry a title");
+        assert!(!page.html().is_empty(), "{slug} should render a body");
+        assert!(
+            !page.title.contains('#'),
+            "{slug} should drop upstream issue numbers from its title"
+        );
+        assert!(
+            is_grouped_docs_nav_slug(slug),
+            "{slug} should be slotted into a docs sidebar group"
+        );
+    }
 }
 
 #[test]
@@ -839,12 +846,12 @@ fn bundled_site_docs_include_the_harvest_reference_docs() {
 }
 
 #[test]
-fn bundled_site_docs_include_the_harvest_0110_guides() {
+fn bundled_site_docs_include_the_harvest_0110_and_0120_guides() {
     let registry = autumn_io::site_docs().expect("bundled guide docs should load");
 
     // Reference docs new in Harvest 0.9.0, the operations pages that
     // Harvest 0.10.0 brought to the site, and the pages that Harvest 0.11.0
-    // brings.
+    // and 0.12.0 bring.
     for slug in [
         "harvest-sqlite-plugin",
         "harvest-cost-deferral",
@@ -854,6 +861,9 @@ fn bundled_site_docs_include_the_harvest_0110_guides() {
         "harvest-claim-slots",
         "harvest-claim-batch",
         "harvest-dag-and-retry-analyses",
+        "harvest-agent-swarm",
+        "harvest-debounce",
+        "harvest-claim-lean",
     ] {
         let page = registry
             .page(slug)
@@ -874,18 +884,19 @@ fn bundled_site_docs_include_the_harvest_0110_guides() {
         assert!(!page.html().is_empty(), "{slug} should render a body");
     }
 
-    // The Harvest overview describes the 0.11.0 release and links its
+    // The Harvest overview describes the 0.12.0 release and links its
     // upgrade guides.
     let overview = registry
         .page("autumn-harvest")
         .expect("Harvest overview should be bundled");
-    assert!(overview.description.contains("0.11.0"));
+    assert!(overview.description.contains("0.12.0"));
     let html = overview.html();
-    assert!(html.contains("What&#x27;s New in 0.11.0") || html.contains("What's New in 0.11.0"));
-    assert!(html.contains("docs/upgrading/0.11.0.md"));
-    assert!(html.contains("docs/upgrading/chrono-to-jiff.md"));
-    assert!(html.contains(r#"href="/docs/harvest-activity-default-overrides""#));
-    assert!(html.contains(r#"href="/docs/harvest-claim-slots""#));
+    assert!(html.contains("What&#x27;s New in 0.12.0") || html.contains("What's New in 0.12.0"));
+    assert!(html.contains("docs/upgrading/0.12.0.md"));
+    assert!(html.contains("docs/upgrading/autumn-web-0.12.md"));
+    assert!(html.contains(r#"href="/docs/harvest-agent-swarm""#));
+    assert!(html.contains(r#"href="/docs/harvest-debounce""#));
+    assert!(html.contains(r#"href="/docs/harvest-claim-lean""#));
     assert!(html.contains(r#"href="/docs/harvest-claim-batch""#));
     assert!(html.contains(r#"href="/docs/harvest-dag-and-retry-analyses""#));
     assert!(html.contains(r#"href="/docs/harvest-sqlite-plugin""#));
@@ -1180,7 +1191,7 @@ fn bundled_guide_links_are_rewritten_for_site_routes_and_upstream_source() {
             .contains(r#"href="/docs/extensibility""#)
     );
     assert!(custom_subsystems.html().contains(
-        r#"href="https://github.com/autumn-foundation/autumn/blob/trunk-dev/autumn/src/plugin.rs""#
+        r#"href="https://github.com/autumn-foundation/autumn/blob/trunk-dev/crates/autumn-web/src/plugin.rs""#
     ));
 
     // A relative link to an upstream example directory resolves to a `tree/`

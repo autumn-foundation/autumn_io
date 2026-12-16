@@ -44,7 +44,7 @@ pub struct Article {
     #[searchable(weight = "B", embed)]
     pub body: String,
 
-    pub tenant_id: Option<String>,
+    pub tenant_id: Option<autumn_web::tenancy::TenantId>,
 }
 ```
 

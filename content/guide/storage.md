@@ -12,7 +12,7 @@ have to pick an SDK, design a key scheme, or hand-roll URL signing
 every time.
 
 This is the layer that turns the
-[`Multipart`](../../autumn/src/extract.rs) extractor's "stream-to-disk"
+[`Multipart`](../../crates/autumn-web/src/extract.rs) extractor's "stream-to-disk"
 primitive into something that survives container restarts and works
 across replicas.
 
@@ -36,8 +36,8 @@ Enable the `storage` feature on `autumn-web` (for the Local backend and the
 
 ```toml
 [dependencies]
-autumn-web       = { version = "0.11", features = ["storage", "multipart"] }
-autumn-storage-s3 = "0.11"   # only needed when storage.backend = "s3"
+autumn-web       = { version = "0.12", features = ["storage", "multipart"] }
+autumn-storage-s3 = "0.12"   # only needed when storage.backend = "s3"
 ```
 
 The framework gives you a working `Local` backend in `dev` out of the
@@ -102,7 +102,7 @@ force_path_style = false
 ```
 
 Every field is overridable via `AUTUMN_STORAGE__*` env vars (see the
-in-source [config docs](../../autumn/src/config.rs) for the canonical
+in-source [config docs](../../crates/autumn-web/src/config.rs) for the canonical
 list).
 
 ## Profile-aware defaults
@@ -220,8 +220,8 @@ Add `autumn-storage-s3` to your `Cargo.toml` and wire it up in `main`:
 
 ```toml
 [dependencies]
-autumn-web        = { version = "0.11", features = ["storage", "multipart"] }
-autumn-storage-s3 = "0.11"
+autumn-web        = { version = "0.12", features = ["storage", "multipart"] }
+autumn-storage-s3 = "0.12"
 ```
 
 ```rust,ignore
@@ -393,7 +393,7 @@ async fn presign(
     }
     // Your app picks the key. Put the user id in it: the browser can change
     // the hidden field before the form is sent.
-    let key = format!("uploads/{}/{}", current_user_id, uuid::Uuid::new_v4());
+    let key = format!("uploads/{}/{}", current_user_id, autumn_web::reexports::uuid::Uuid::new_v4());
     let result: PresignPutResult = store
         .presign_put(&key, &req.content_type, Duration::from_secs(300))
         .await?;

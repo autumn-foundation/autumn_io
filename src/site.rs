@@ -18,7 +18,7 @@ pub mod markdown;
 const DOCS_SEARCH_RESULTS_TARGET: &str = "#docs-search-results";
 const DOCS_SEARCH_INDICATOR_TARGET: &str = "#docs-search-indicator";
 
-const VERSION_LABEL: &str = "Autumn 0.11.0";
+const VERSION_LABEL: &str = "Autumn 0.12.0";
 const HARVEST_DOC_PATH: &str = "/docs/autumn-harvest";
 const HARVEST_GUIDE_START_PATH: &str = "/docs/harvest-project-skeleton";
 const ASSET_VERSION: &str = env!("AUTUMN_IO_ASSET_VERSION");
@@ -86,6 +86,7 @@ const DOCS_NAV_GROUPS: &[DocsNavGroup] = &[
         slugs: &[
             "harvest-durable-agents",
             "harvest-agent-mesh",
+            "harvest-agent-swarm",
             "harvest-agent-cost-ledger",
             "harvest-mcp-tools",
             "harvest-remote-tasks",
@@ -112,6 +113,7 @@ const DOCS_NAV_GROUPS: &[DocsNavGroup] = &[
             "harvest-sticky-routing",
             "harvest-fairness-keys",
             "harvest-retry-jitter",
+            "harvest-debounce",
             "harvest-embedding",
             "harvest-sqlite-backend",
             "harvest-sqlite-plugin",
@@ -152,6 +154,7 @@ const DOCS_NAV_GROUPS: &[DocsNavGroup] = &[
             "harvest-activity-default-overrides",
             "harvest-claim-slots",
             "harvest-claim-batch",
+            "harvest-claim-lean",
             "harvest-dag-and-retry-analyses",
             "harvest-comparison",
             "harvest-migrating-from-temporal",
@@ -183,6 +186,7 @@ const DOCS_NAV_GROUPS: &[DocsNavGroup] = &[
             "popover-and-menu",
             "tooltip",
             "seo",
+            "schema-org",
             "pdf-downloads",
             "extractors",
             "forms",
@@ -269,6 +273,7 @@ const DOCS_NAV_GROUPS: &[DocsNavGroup] = &[
         slugs: &[
             "api-versioning",
             "outbound-http",
+            "iroh",
             "outbound-webhooks",
             "mcp",
             "openapi",
@@ -332,6 +337,8 @@ const DOCS_NAV_GROUPS: &[DocsNavGroup] = &[
         slugs: &[
             "dev-error-overlay",
             "dev-inspector",
+            "devtools",
+            "ui-preview",
             "dev-loop-latency",
             "system-tests",
             "format-helpers",

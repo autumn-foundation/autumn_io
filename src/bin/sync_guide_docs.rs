@@ -236,6 +236,11 @@ const GUIDE_FILES: &[(&str, u32)] = &[
     ("tooltip.md", 1900),
     // New in Autumn 0.11.0. Synced from the `v0.11.0` tag.
     ("database-boundaries.md", 1910),
+    // New in Autumn 0.12.0. Synced from the `v0.12.0` tag.
+    ("devtools.md", 1920),
+    ("iroh.md", 1930),
+    ("schema-org.md", 1940),
+    ("ui-preview.md", 1950),
 ];
 
 const DEFAULT_HARVEST_REPO: &str = "../autumn-harvest";
@@ -402,6 +407,10 @@ const HARVEST_REFERENCE_FILES: &[(&str, &str, u32)] = &[
         "harvest-dag-and-retry-analyses",
         1780,
     ),
+    // New on the site with Harvest 0.12.0.
+    ("agent-swarm.md", "harvest-agent-swarm", 1782),
+    ("debounce.md", "harvest-debounce", 1784),
+    ("operations/claim-lean.md", "harvest-claim-lean", 1786),
     // Adoption.
     ("comparison.md", "harvest-comparison", 1800),
     (
@@ -1049,9 +1058,10 @@ fn headings(markdown: &str) -> Vec<String> {
 /// and runs of punctuation collapse to nothing rather than to a separator, so
 /// `#[secured("role")]` anchors as `securedrole`.
 /// The tail that an issue or PR reference leaves in a heading anchor:
-/// `-issue-1802`, `--pr-77` or a bare `-819` at the end.
+/// `-issue-1802`, `--pr-77`, `-epic-2972` or a bare `-819` at the end.
 static FRAGMENT_REFERENCE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"-+(?:(?:issues?|prs?)-\d+|\d{2,}$)").unwrap_or_else(|error| panic!("{error}"))
+    Regex::new(r"-+(?:(?:issues?|prs?|epics?)-\d+|\d{2,}$)")
+        .unwrap_or_else(|error| panic!("{error}"))
 });
 
 fn github_anchor(heading: &str) -> String {
@@ -1673,6 +1683,7 @@ mod tests {
             "security",
             vec![
                 "Scoped API tokens (built in, opt-in)".to_owned(),
+                "The write ledger of agent writes".to_owned(),
                 "Step-up vs session rotation".to_owned(),
                 "403 vs 404".to_owned(),
             ],
@@ -1682,6 +1693,10 @@ mod tests {
         assert_eq!(
             fix("/docs/security#scoped-api-tokens-built-in-opt-in--issue-942"),
             "/docs/security#scoped-api-tokens-built-in-opt-in"
+        );
+        assert_eq!(
+            fix("#the-write-ledger-of-agent-writes-epic-2972"),
+            "#the-write-ledger-of-agent-writes"
         );
         assert_eq!(
             fix("#step-up-vs-session-rotation-819"),

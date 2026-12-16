@@ -457,7 +457,7 @@ Explicitly **not** provided by the best-effort mode (see the issue for rationale
 
 - [Durable streaming routes](/docs/harvest-durable-routes#stream-the-run) — an app route
   that streams the durable chunks of a keyed run, behind the app's own auth.
-- `autumn-harvest/examples/streaming_agent.rs` — a worked AI-agent-shaped example
+- `crates/autumn-harvest/examples/streaming_agent.rs` — a worked AI-agent-shaped example
   that publishes per-step chunks and documents the `curl -N` consumer.
 - [`set_current_details`](https://github.com/autumn-foundation/autumn-harvest/blob/trunk-dev/docs/architecture.md#current-details--operator-status-breadcrumb-issue-593) — the single-value pull status
   companion.
