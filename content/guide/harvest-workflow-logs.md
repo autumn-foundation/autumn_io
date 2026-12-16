@@ -289,6 +289,6 @@ external sinks.
 
 ## See also
 
-- `autumn-harvest/examples/workflow_logs.rs` — a runnable end-to-end example.
+- `crates/autumn-harvest/examples/workflow_logs.rs` — a runnable end-to-end example.
 - [`docs/workflow-determinism-guide.md`](/docs/harvest-workflow-determinism) — why
   `ctx.log_*` is replay-safe and `println!`/`tracing::info!` are not.

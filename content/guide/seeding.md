@@ -35,7 +35,7 @@ named `seed`.
 ```toml
 # Cargo.toml
 [dependencies]
-autumn-web = { version = "0.11", features = ["seed"] }
+autumn-web = { version = "0.12", features = ["seed"] }
 
 [[bin]]
 name = "seed"

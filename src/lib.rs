@@ -231,6 +231,9 @@ static SITE_DOCS: LazyLock<Result<DocRegistry, DocsError>> = LazyLock::new(|| {
         guide_doc!("harvest-claim-slots"),
         guide_doc!("harvest-claim-batch"),
         guide_doc!("harvest-dag-and-retry-analyses"),
+        guide_doc!("harvest-agent-swarm"),
+        guide_doc!("harvest-debounce"),
+        guide_doc!("harvest-claim-lean"),
         guide_doc!("harvest-comparison"),
         guide_doc!("harvest-migrating-from-temporal"),
         // New in Autumn 0.7.0.
@@ -316,6 +319,11 @@ static SITE_DOCS: LazyLock<Result<DocRegistry, DocsError>> = LazyLock::new(|| {
         guide_doc!("tooltip"),
         // New in Autumn 0.11.0.
         guide_doc!("database-boundaries"),
+        // New in Autumn 0.12.0.
+        guide_doc!("devtools"),
+        guide_doc!("iroh"),
+        guide_doc!("schema-org"),
+        guide_doc!("ui-preview"),
     ])
 });
 

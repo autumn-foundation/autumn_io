@@ -75,7 +75,7 @@ Delayed enqueue composes with the transactional variants, so a job is invisible
 to workers until **both** the row commits **and** the due time passes:
 
 ```rust,ignore
-use scoped_futures::ScopedFutureExt;
+use autumn_web::reexports::scoped_futures::ScopedFutureExt;
 
 // Crash-safe on Postgres: the future run time is written inside your tx.
 db.tx(move |conn| async move {
@@ -287,7 +287,7 @@ subsystem with `state.capabilities().runs(Capability::Scheduler)`.
 
 `serves_http()` and `runs_workers()` stay on `ProcessRole` and `Role`. Framework code
 does not use `runs_workers()` as a gate: a test fails on a new gate in
-`autumn/src/app.rs`, so a new subsystem must name its capability.
+the `app` module (`crates/autumn-web/src/app/`), so a new subsystem must name its capability.
 
 ### Background tasks for plugins and apps
 
@@ -1259,7 +1259,7 @@ work off the request thread.
 `autumn_web::data::csv` is behind the non-default `csv` feature:
 
 ```toml
-autumn-web = { version = "0.11", features = ["csv"] }
+autumn-web = { version = "0.12", features = ["csv"] }
 ```
 
 ```rust,ignore
@@ -1481,7 +1481,7 @@ crash. See [Transactional Outbox and Inbox](outbox.md).
 
 ```rust,no_run
 use autumn_web::prelude::*;
-use scoped_futures::ScopedFutureExt;
+use autumn_web::reexports::scoped_futures::ScopedFutureExt;
 
 async fn create_order(mut db: Db) -> AutumnResult<()> {
     db.tx(|conn| async move {
@@ -1505,7 +1505,7 @@ process crash window at the cost of being limited to the `postgres` backend.
 
 ```rust,no_run
 use autumn_web::prelude::*;
-use scoped_futures::ScopedFutureExt;
+use autumn_web::reexports::scoped_futures::ScopedFutureExt;
 
 async fn create_order(mut db: Db) -> AutumnResult<()> {
     db.tx(|conn| async move {

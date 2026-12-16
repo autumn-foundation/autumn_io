@@ -53,7 +53,7 @@ succeed or fail together.
 
 ```rust,no_run
 use autumn_web::prelude::*;
-use scoped_futures::ScopedFutureExt;
+use autumn_web::reexports::scoped_futures::ScopedFutureExt;
 
 async fn accept_order(mut db: Db, order_id: i64) -> AutumnResult<()> {
     db.tx(|conn| {
@@ -642,7 +642,7 @@ let rows: Vec<NewArticle> = parse_csv(upload)?;
 let (saved, errors) = repo.save_many_skip_invalid(&rows).await?;
 
 for (index, error) in &errors {
-    tracing::warn!(row = index, error = %error, "skipped invalid row");
+    autumn_web::reexports::tracing::warn!(row = index, error = %error, "skipped invalid row");
 }
 ```
 

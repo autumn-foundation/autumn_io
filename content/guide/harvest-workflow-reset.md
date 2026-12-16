@@ -1,6 +1,6 @@
 +++
 title = "Workflow reset"
-description = "A reset forks a run at an event boundary. The fork gets a copy of the source history up to that boundary, and the engine seals the source TERMINATED. autumn-harvest/src/reset.rs holds the engine. This page lists the fork surfaces and the rules that apply to all of them."
+description = "A reset forks a run at an event boundary. The fork gets a copy of the source history up to that boundary, and the engine seals the source TERMINATED. crates/autumn-harvest/src/reset.rs holds the engine. This page lists the fork surfaces and the rules that apply to all of them."
 order = 1580
 +++
 
@@ -8,7 +8,7 @@ order = 1580
 
 A reset forks a run at an event boundary. The fork gets a copy of the source
 history up to that boundary, and the engine seals the source `TERMINATED`.
-`autumn-harvest/src/reset.rs` holds the engine. This page lists the fork
+`crates/autumn-harvest/src/reset.rs` holds the engine. This page lists the fork
 surfaces and the rules that apply to all of them.
 
 ## Fork surfaces
