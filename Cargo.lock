@@ -256,7 +256,8 @@ dependencies = [
 [[package]]
 name = "autumn-plugin-motion"
 version = "0.6.0"
-source = "git+https://github.com/madmax983/autumn-plugin-motion?branch=claude%2Fproject-thread-70ndo9#58b64a8a4301680b3bbae29ebc2b75255fd89623"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5dc3741546507090e6645eac519b0169d74b8b1ea16170587a784dbe4c6e1401"
 dependencies = [
  "autumn-web",
  "maud",
