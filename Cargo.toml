@@ -80,8 +80,3 @@ inherits = "release"
 strip = "none"
 panic = "unwind"
 debug = true
-
-# autumn-plugin-motion 0.6.0 is not on crates.io yet. Drop this table after
-# it is.
-[patch.crates-io]
-autumn-plugin-motion = { git = "https://github.com/madmax983/autumn-plugin-motion", branch = "claude/project-thread-70ndo9" }
