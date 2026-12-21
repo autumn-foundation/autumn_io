@@ -1,6 +1,6 @@
 +++
 title = "Fleet Deploys"
-description = "`autumn deploy` started as a one-server tool. This guide is about the other shape: several app servers behind a load balancer you own, rolled onto a new release one at a time, with autumn deploy up doing the rolling."
+description = "autumn deploy started as a one-server tool. This guide is about the other shape: several app servers behind a load balancer you own, rolled onto a new release one at a time, with autumn deploy up doing the rolling."
 order = 1400
 +++
 

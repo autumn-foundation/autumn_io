@@ -1,6 +1,6 @@
 +++
 title = "In-app notifications"
-description = "Every account-based app eventually grows a notification bell: a persistent, per-user feed with read/unread state and an unread count. Autumn ships that composition as a first-class primitive — the `Notifications` service — so you add a working feed with one generate command and one notify(...) call, with zero hand-written SQL."
+description = "Every account-based app eventually grows a notification bell: a persistent, per-user feed with read/unread state and an unread count. Autumn ships that composition as a first-class primitive — the Notifications service — so you add a working feed with one generate command and one notify(...) call, with zero hand-written SQL."
 order = 1210
 +++
 
