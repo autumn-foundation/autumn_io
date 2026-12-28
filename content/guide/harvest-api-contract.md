@@ -184,8 +184,10 @@ every CLI subcommand maps to a documented contract route.
 To verify a specific CLI command manually:
 
 ```bash
-# See which route a command uses (dry-run print, no network)
-harvest workflow cancel 00000000-0000-0000-0000-000000000001 --dry-run 2>&1 || true
+# See which path a command uses. Nothing listens at this address, so the
+# request fails, nothing is cancelled, and the error shows the URL.
+harvest workflow cancel 00000000-0000-0000-0000-000000000001 \
+  --base-url http://127.0.0.1:9
 
 # Cross-reference against the contract
 jq '.routes[] | select(.path == "/workflows/{id}/cancel")' docs/api-contract.json
