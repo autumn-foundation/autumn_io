@@ -7,6 +7,8 @@ use std::path::{Path, PathBuf};
 
 use smop::prelude::*;
 
+mod cli_surface;
+
 /// The pinned crates whose sources the drift scan reads. The first group
 /// takes its version from `Cargo.lock`. The Harvest crates are not
 /// dependencies of the site, so they take `HARVEST_VERSION` of
@@ -162,6 +164,15 @@ fn docs_drift(root: &Path) -> Result<()> {
         drifted.len()
     );
     Ok(())
+}
+
+/// The CLI scan, against the versions that the guides pin.
+fn docs_cli(root: &Path) -> Result<()> {
+    let lock = fs::read_string(root.join("Cargo.lock"))?;
+    let seo = fs::read_string(root.join("src/seo.rs"))?;
+    let autumn = locked_version(&lock, "autumn-web").context("Cargo.lock has no autumn-web")?;
+    let harvest = harvest_version(&seo).context("src/seo.rs has no HARVEST_VERSION")?;
+    cli_surface::docs_cli(root, &autumn, &harvest)
 }
 
 /// The broken links in `content/guide`, and the number of guide-to-guide
@@ -461,6 +472,11 @@ pub const TASKS: &[Task] = &[
         steps: &[Step::Run("docs-drift", docs_drift)],
     },
     Task {
+        name: "docs-cli",
+        about: "Check that each `autumn` and `harvest` command in content/guide names subcommands and flags of the pinned CLIs. Needs both CLIs on PATH.",
+        steps: &[Step::Run("docs-cli", docs_cli)],
+    },
+    Task {
         name: "docs-links",
         about: "Check that each guide-to-guide link in content/guide names a page and no link is a file: link.",
         steps: &[Step::Run("docs-links", docs_links)],
@@ -501,7 +517,7 @@ pub const CI: &[&str] = &[
 ];
 
 /// The tasks that only run locally. CI does not run them.
-pub const LOCAL: &[&str] = &["pre-commit"];
+pub const LOCAL: &[&str] = &["pre-commit", "docs-cli"];
 
 #[cfg(test)]
 mod checks {
