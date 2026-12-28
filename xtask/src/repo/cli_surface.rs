@@ -18,6 +18,8 @@ const ALLOW: &str = "<!-- cli-surface-allow: ";
 struct Help {
     subcommands: BTreeSet<String>,
     flags: BTreeSet<String>,
+    /// The short and long flags that take a value, as in `-p, --package <P>`.
+    valued: BTreeSet<String>,
     /// The arguments that come before the subcommand, as in
     /// `policy <KIND> <COMMAND>`.
     leading_args: usize,
@@ -28,7 +30,14 @@ struct Help {
 
 fn parse_help(text: &str) -> Result<Help> {
     let flag = re::compile(r"(?:^|[\s,\[(<|])(--[a-z][a-z0-9-]*)")?;
+    let valued = re::compile(r"(?m)^\s+(?:(-[A-Za-z]), )?(--[a-z][a-z0-9-]*) <")?;
     let mut help = Help {
+        valued: valued
+            .captures_iter(text)
+            .flat_map(|hit| [hit.get(1), hit.get(2)])
+            .flatten()
+            .map(|flag| flag.as_str().to_owned())
+            .collect(),
         flags: flag
             .captures_iter(text)
             .map(|hit| hit[1].to_owned())
@@ -115,6 +124,15 @@ fn defect(
             return Ok(Some(format!("no command `{}`", path.join(" "))));
         };
         flags.extend(now.flags);
+        // Global options can come before the subcommand, as in
+        // `harvest --output json preflight`. Step over each one and its value.
+        if !now.subcommands.is_empty() {
+            while let Some(option) = words.get(at).filter(|w| {
+                flags.contains(w.split('=').next().unwrap_or_default()) || now.valued.contains(*w)
+            }) {
+                at += if now.valued.contains(option) { 2 } else { 1 };
+            }
+        }
         let next = at + now.leading_args;
         let Some(word) = words.get(next).filter(|_| !now.subcommands.is_empty()) else {
             break now.forwards;
@@ -133,7 +151,7 @@ fn defect(
     if forwards {
         return Ok(None);
     }
-    for word in words[at..].iter().take_while(|w| *w != "--") {
+    for word in words.iter().skip(at).take_while(|w| *w != "--") {
         let word = word.trim_start_matches('[');
         let end = word
             .find(|c: char| !(c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-'))
@@ -224,7 +242,7 @@ pub fn docs_cli(root: &Path, autumn: &str, harvest: &str) -> Result<()> {
 mod tests {
     use super::*;
 
-    const ROOT: &str = "Usage: harvest <COMMAND>\n\nCommands:\n  policy  Set it\n          more text\n  task    Run it\n  cancel  Stop it\n\nOptions:\n      --base-url <URL>\n";
+    const ROOT: &str = "Usage: harvest <COMMAND>\n\nCommands:\n  policy  Set it\n          more text\n  task    Run it\n  cancel  Stop it\n\nOptions:\n  -b, --base-url <URL>\n";
     const POLICY: &str =
         "Usage: harvest policy [OPTIONS] <KIND> <COMMAND>\n\nCommands:\n  show  Show\n";
     const SHOW: &str = "Usage: harvest policy <KIND> show\n\nOptions:\n      --raw\n";
@@ -254,6 +272,10 @@ mod tests {
             "harvest cancel <id> --base-url=http://x # --not-a-flag",
             "harvest policy support show --raw",
             "harvest task clean --confirm",
+            "harvest --base-url http://x cancel <id> --reason x",
+            "harvest -b http://x cancel <id>",
+            "harvest --base-url",
+            "harvest --base-url=http://x policy support show",
             "harvest cancel --rea-*",
             "harvest cancel x -- --other",
         ] {
@@ -272,6 +294,15 @@ mod tests {
             Some("no command `harvest stop`")
         );
         assert!(check("harvest policy support drop").is_some());
+        for command in [
+            "harvest --base-url http://x stop",
+            "harvest --base-url=http://x stop",
+            "harvest -b http://x stop",
+            "harvest --base-url http://x cancel <id> --dry-run",
+            "harvest --nope cancel <id>",
+        ] {
+            assert!(check(command).is_some(), "{command}");
+        }
         assert!(check("harvest policy support show --reason").is_some());
     }
 
